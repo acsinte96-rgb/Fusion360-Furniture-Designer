@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#3c3c3c;--bg2:#474747;--bg3:#525252;
+  --input:#404040;--border:#636363;--border-f:#0696d7;
+  --t:#e0e0e0;--t2:#ababab;
+  --acc:#0696d7;--acc-h:#19a8e8;--acc-d:#0580bb;
+  --ok-bg:#1d3a1d;--ok-b:#2a562a;--ok-t:#72c472;
+  --err-bg:#3a1d1d;--err-b:#562a2a;--err-t:#e07070;
+  --r:3px;--f:'Segoe UI',system-ui,sans-serif;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg:#ffffff; --bg2:#f5f5f5; --bg3:#e8e8e8;
+    --input:#ffffff; --border:#c8c8c8; --border-f:#0696d7;
+    --t:#1a1a1a; --t2:#555555;
+    --acc:#0696d7; --acc-h:#19a8e8; --acc-d:#0580bb;
+    --ok-bg:#e8f5e8; --ok-b:#a5d6a5; --ok-t:#2d6f2d;
+    --err-bg:#fbe9e9; --err-b:#e5acac; --err-t:#a02828;
+    --busy-bg:#fff4e0; --busy-b:#e5c890; --busy-t:#9a6800;
+  }
+  select option { background:#ffffff; color:#1a1a1a; }
+  ::-webkit-scrollbar-track { background:#f0f0f0; }
+  ::-webkit-scrollbar-thumb { background:#c8c8c8; }
+  ::-webkit-scrollbar-thumb:hover { background:#a0a0a0; }
+  .tip-btn.active { background:#e5f3fb; }
+  .tip-btn:hover { border-color:#888; }
+  .tip-btn.active .tip-lbl { color:#0580bb; }
+  .tip-card.active { background:#e5f3fb; }
+  .tip-card.active .tip-name { color:#0580bb; }
+}
+
+html,body{background:var(--bg);color:var(--t);font-family:var(--f);font-size:12px}
+.hdr{background:var(--bg2);border-bottom:1px solid var(--border);padding:8px 12px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.hdr-dot{width:8px;height:8px;border-radius:50%;background:#c07830;flex-shrink:0}
+.sec{padding:8px 12px 4px}
+.sec-lbl{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px}
+.div{height:1px;background:var(--border);opacity:.4;margin:4px 0}
+.fld{display:flex;align-items:center;margin-bottom:6px}
+.fld-lbl{width:130px;flex-shrink:0;color:var(--t2);font-size:11px}
+.ctrl{display:flex;align-items:center;gap:5px}
+.unit{color:var(--t2);font-size:10px;min-width:20px}
+input[type=number]{width:62px;background:var(--input);border:1px solid var(--border);border-radius:var(--r);color:var(--t);font-size:12px;padding:0 7px;height:24px;outline:none;text-align:right;font-family:var(--f)}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+input[type=number]:focus{border-color:var(--border-f)}
+/* Tip row */
+.tip-row{display:flex;gap:6px;padding:0 12px 6px}
+.tip-btn{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:7px 4px;cursor:pointer;font-size:11px;color:var(--t2);text-align:center;transition:all .1s;font-family:var(--f)}
+.tip-btn:hover{border-color:#888;color:var(--t)}
+.tip-btn.active{border-color:var(--acc);background:#0a3a55;color:#4cc8f4;font-weight:600}
+/* Diagrama sectiune */
+.diag-wrap{padding:8px 12px 4px;display:flex;justify-content:center}
+/* Cond */
+.cond{display:none}.cond.show{display:block}
+/* Btn */
+.btn-ok{display:block;width:calc(100% - 24px);margin:8px 12px;height:32px;background:var(--acc);border:1px solid var(--acc-d);border-bottom:2px solid var(--acc-d);border-radius:var(--r);color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--f);transition:background .1s}
+.btn-ok:hover{background:var(--acc-h)}
+.status{margin:0 12px 8px;padding:6px 9px;border-radius:var(--r);font-size:11px;display:none;align-items:center;gap:6px}
+.status.ok{background:var(--ok-bg);border:1px solid var(--ok-b);color:var(--ok-t);display:flex}
+.status.err{background:var(--err-bg);border:1px solid var(--err-b);color:var(--err-t);display:flex}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.ok .dot{background:var(--ok-t)}.err .dot{background:var(--err-t)}
+</style>
+</head>
+<body>
+<div class="hdr"><span class="hdr-dot"></span>Spate corp</div>
+
+<div class="sec"><div class="sec-lbl">Tip spate</div></div>
+<div class="tip-row">
+  <button class="tip-btn active" data-tip="aplicat" onclick="selTip(this)">Aplicat</button>
+  <button class="tip-btn" data-tip="semi_incastrat" onclick="selTip(this)">Semi-încastrat (falț)</button>
+  <button class="tip-btn" data-tip="canal_lateral" onclick="selTip(this)">Canal lateral</button>
+</div>
+
+<div class="div"></div>
+
+<!-- Diagrama dinamica sectiune -->
+<div class="diag-wrap">
+  <svg id="diag" viewBox="0 0 260 120" width="260" height="120">
+    <!-- Sectiune transversala (vedere din sus) -->
+    <!-- Lateral stanga -->
+    <rect id="d-lst" x="10" y="10" width="20" height="100" fill="#4a7fa5" opacity=".8"/>
+    <!-- Lateral dreapta -->
+    <rect id="d-ldr" x="230" y="10" width="20" height="100" fill="#4a7fa5" opacity=".8"/>
+    <!-- Spatiu interior -->
+    <rect x="30" y="10" width="200" height="100" fill="#2a2a2a" opacity=".4"/>
+    <!-- Spate (sus) - HDF -->
+    <rect id="d-hdf" x="10" y="10" width="240" height="8" fill="#c07830" opacity=".9"/>
+    <!-- Canal in lateral st -->
+    <rect id="d-canal-st" x="10" y="10" width="20" height="8" fill="#1a1a1a" opacity="0"/>
+    <!-- Canal in lateral dr -->
+    <rect id="d-canal-dr" x="230" y="10" width="20" height="8" fill="#1a1a1a" opacity="0"/>
+    <!-- Label -->
+    <text id="d-lbl" x="130" y="75" text-anchor="middle" fill="#666" font-size="10" font-family="Segoe UI,sans-serif">vedere de sus</text>
+    <!-- Dimensiuni -->
+    <!-- offset -->
+    <line id="d-off-l" x1="0" y1="0" x2="0" y2="0" stroke="#888" stroke-width=".5" stroke-dasharray="2,2"/>
+    <text id="d-off-t" x="0" y="0" fill="#888" font-size="8" font-family="Segoe UI,sans-serif"/>
+    <!-- grosime -->
+    <text id="d-gs-t" x="0" y="0" fill="#c07830" font-size="8" font-family="Segoe UI,sans-serif"/>
+    <!-- adancime -->
+    <text id="d-ac-t" x="0" y="0" fill="#4cc8f4" font-size="8" font-family="Segoe UI,sans-serif"/>
+  </svg>
+</div>
+
+<div class="div"></div>
+
+<!-- Parametri comuni -->
+<div class="sec">
+  <div class="sec-lbl">Parametri</div>
+  <div class="fld">
+    <span class="fld-lbl">Grosime spate</span>
+    <div class="ctrl">
+      <input type="number" id="grosime" value="3" min="1" max="25" step="1" oninput="updateDiag()">
+      <span class="unit">mm</span>
+    </div>
+  </div>
+</div>
+
+<!-- Semi-incastrat params -->
+<div id="opt-semi" class="cond">
+  <div class="sec" style="padding-top:2px">
+    <div class="fld">
+      <span class="fld-lbl">Retragere HDF (0 = la ras cu spatele)</span>
+      <div class="ctrl">
+        <input type="number" id="offset_cant" value="8" min="0" max="50" step="1" oninput="updateDiag()">
+        <span class="unit">mm</span>
+      </div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Adâncime falț</span>
+      <div class="ctrl">
+        <input type="number" id="adanc_canal" value="10" min="3" max="30" step="1" oninput="updateDiag()">
+        <span class="unit">mm</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Canal lateral params -->
+<div id="opt-canal" class="cond">
+  <div class="sec" style="padding-top:2px">
+    <div class="fld">
+      <span class="fld-lbl">Offset cant spate</span>
+      <div class="ctrl">
+        <input type="number" id="offset_cant2" value="8" min="0" max="50" step="1" oninput="updateDiag()">
+        <span class="unit">mm</span>
+      </div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Adâncime canal</span>
+      <div class="ctrl">
+        <input type="number" id="adanc_canal2" value="10" min="3" max="30" step="1" oninput="updateDiag()">
+        <span class="unit">mm</span>
+      </div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Retragere fund</span>
+      <div class="ctrl">
+        <input type="number" id="retragere_fund" value="20" min="0" max="100" step="1">
+        <span class="unit">mm</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="btn-ok" onclick="aplica()">Aplică → selectează corp</button>
+<div class="status" id="st"><span class="dot"></span><span id="stxt"></span></div>
+
+<script>
+var _tip = 'aplicat';
+
+function selTip(el){
+  document.querySelectorAll('.tip-btn').forEach(function(x){x.classList.remove('active')});
+  el.classList.add('active');
+  _tip = el.dataset.tip;
+  document.getElementById('opt-semi').classList.toggle('show', _tip === 'semi_incastrat');
+  document.getElementById('opt-canal').classList.toggle('show', _tip === 'canal_lateral');
+  updateDiag();
+}
+
+function v(id){ return parseFloat(document.getElementById(id).value)||0; }
+
+function updateDiag(){
+  var gs  = v('grosime');
+  var off = _tip==='canal_lateral' ? v('offset_cant2') : v('offset_cant');
+  var ac  = _tip==='canal_lateral' ? v('adanc_canal2') : v('adanc_canal');
+
+  // Diagrama — vedere de sus, 260x120
+  // Scala: 200px = corpul interior, lateralele = 20px fiecare
+  // Total = 240px intre x=10 si x=250
+  var SCALE = 1.5; // 1mm = 1.5px aproximativ
+  var gs_px  = Math.max(2, Math.min(gs * SCALE, 30));
+  var off_px = Math.max(1, Math.min(off * SCALE, 30));
+  var ac_px  = Math.max(3, Math.min(ac * SCALE, 18));
+
+  var hdf = document.getElementById('d-hdf');
+  var cst = document.getElementById('d-canal-st');
+  var cdr = document.getElementById('d-canal-dr');
+  var lbl = document.getElementById('d-lbl');
+  var gst = document.getElementById('d-gs-t');
+  var act = document.getElementById('d-ac-t');
+  var oft = document.getElementById('d-off-t');
+  var ofl = document.getElementById('d-off-l');
+
+  if(_tip === 'aplicat'){
+    // HDF pe exterior
+    hdf.setAttribute('y', 10 - gs_px);
+    hdf.setAttribute('height', gs_px);
+    hdf.setAttribute('x', 10);
+    hdf.setAttribute('width', 240);
+    hdf.setAttribute('opacity', '.9');
+    cst.setAttribute('opacity', '0');
+    cdr.setAttribute('opacity', '0');
+    gst.setAttribute('x','130'); gst.setAttribute('y', 10 - gs_px/2 + 3);
+    gst.textContent = gs + 'mm';
+    act.textContent = '';
+    oft.textContent = '';
+    ofl.setAttribute('x1','0');ofl.setAttribute('x2','0');
+
+  } else if(_tip === 'semi_incastrat'){
+    // Canal in toate 4 panouri, HDF in interior
+    var y_canal = 10 + off_px;
+    hdf.setAttribute('y', y_canal);
+    hdf.setAttribute('height', gs_px);
+    hdf.setAttribute('x', 30);
+    hdf.setAttribute('width', 200);
+    hdf.setAttribute('opacity', '.9');
+
+    // Canal in lateral st
+    cst.setAttribute('x', 10);
+    cst.setAttribute('y', y_canal);
+    cst.setAttribute('width', ac_px);
+    cst.setAttribute('height', gs_px);
+    cst.setAttribute('opacity', '.9');
+    cst.setAttribute('fill','#222');
+
+    // Canal in lateral dr
+    cdr.setAttribute('x', 250 - ac_px);
+    cdr.setAttribute('y', y_canal);
+    cdr.setAttribute('width', ac_px);
+    cdr.setAttribute('height', gs_px);
+    cdr.setAttribute('opacity', '.9');
+    cdr.setAttribute('fill','#222');
+
+    // Labels
+    gst.setAttribute('x','130'); gst.setAttribute('y', y_canal + gs_px/2 + 3);
+    gst.textContent = gs + 'mm';
+    act.setAttribute('x','55'); act.setAttribute('y', y_canal - 3);
+    act.textContent = ac + 'mm';
+    oft.setAttribute('x','252'); oft.setAttribute('y', y_canal/2 + 12);
+    oft.textContent = off + 'mm';
+    // Linie offset
+    ofl.setAttribute('x1','252'); ofl.setAttribute('y1','10');
+    ofl.setAttribute('x2','252'); ofl.setAttribute('y2', y_canal);
+
+  } else { // canal_lateral
+    var y_canal2 = 10 + off_px;
+    hdf.setAttribute('y', y_canal2);
+    hdf.setAttribute('height', gs_px);
+    hdf.setAttribute('x', 30);
+    hdf.setAttribute('width', 200);
+    hdf.setAttribute('opacity', '.9');
+
+    // Canal DOAR in laterale
+    cst.setAttribute('x', 10);
+    cst.setAttribute('y', y_canal2);
+    cst.setAttribute('width', ac_px);
+    cst.setAttribute('height', gs_px);
+    cst.setAttribute('opacity', '.9');
+    cst.setAttribute('fill','#222');
+
+    cdr.setAttribute('x', 250 - ac_px);
+    cdr.setAttribute('y', y_canal2);
+    cdr.setAttribute('width', ac_px);
+    cdr.setAttribute('height', gs_px);
+    cdr.setAttribute('opacity', '.9');
+    cdr.setAttribute('fill','#222');
+
+    gst.setAttribute('x','130'); gst.setAttribute('y', y_canal2 + gs_px/2 + 3);
+    gst.textContent = gs + 'mm';
+    act.setAttribute('x','55'); act.setAttribute('y', y_canal2 - 3);
+    act.textContent = ac + 'mm';
+    oft.setAttribute('x','252'); oft.setAttribute('y', y_canal2/2 + 12);
+    oft.textContent = off + 'mm';
+    ofl.setAttribute('x1','252'); ofl.setAttribute('y1','10');
+    ofl.setAttribute('x2','252'); ofl.setAttribute('y2', y_canal2);
+  }
+}
+
+function setSt(m,t){var e=document.getElementById('st');e.className='status '+t;document.getElementById('stxt').textContent=m;}
+
+function aplica(){
+  adsk.fusionSendData('aplica_spate', JSON.stringify({
+    tip:           _tip,
+    grosime:       v('grosime'),
+    offset_cant:   _tip==='canal_lateral' ? v('offset_cant2') : v('offset_cant'),
+    adanc_canal:   _tip==='canal_lateral' ? v('adanc_canal2') : v('adanc_canal'),
+    retragere_fund:v('retragere_fund'),
+  }));
+}
+
+function raspuns(json){
+  try{
+    var r=JSON.parse(json);
+    if(r.ok){setSt('Spate aplicat','ok');setTimeout(function(){document.getElementById('st').style.display='none';},2000);}
+    else{setSt('Eroare: '+r.eroare,'err');}
+  }catch(e){setSt('Eroare','err');}
+}
+
+updateDiag();
+</script>
+</body>
+</html>

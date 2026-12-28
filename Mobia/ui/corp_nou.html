@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#3c3c3c;
+  --bg2:#474747;
+  --bg3:#525252;
+  --input:#404040;
+  --border:#636363;
+  --border-focus:#0696d7;
+  --text:#e0e0e0;
+  --text2:#ababab;
+  --acc:#0696d7;
+  --acc-h:#19a8e8;
+  --acc-dark:#0580bb;
+  --ok-bg:#1d3a1d;--ok-b:#2a562a;--ok-t:#72c472;
+  --err-bg:#3a1d1d;--err-b:#562a2a;--err-t:#e07070;
+  --busy-bg:#2a2510;--busy-b:#4a4020;--busy-t:#d4a040;
+  --r:2px;
+  --f:'Segoe UI',system-ui,-apple-system,sans-serif;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg:#ffffff; --bg2:#f5f5f5; --bg3:#e8e8e8;
+    --input:#ffffff; --border:#c8c8c8; --border-focus:#0696d7;
+    --text:#1a1a1a; --text2:#555555;
+    --acc:#0696d7; --acc-h:#19a8e8; --acc-dark:#0580bb;
+    --ok-bg:#e8f5e8; --ok-b:#a5d6a5; --ok-t:#2d6f2d;
+    --err-bg:#fbe9e9; --err-b:#e5acac; --err-t:#a02828;
+    --busy-bg:#fff4e0; --busy-b:#e5c890; --busy-t:#9a6800;
+  }
+  select option { background:#ffffff; color:#1a1a1a; }
+  ::-webkit-scrollbar-track { background:#f0f0f0; }
+  ::-webkit-scrollbar-thumb { background:#c8c8c8; }
+  ::-webkit-scrollbar-thumb:hover { background:#a0a0a0; }
+  .tip-btn.active { background:#e5f3fb; border-color:#0696d7; color:#0580bb; }
+}
+
+html,body{
+  background:var(--bg);color:var(--text);
+  font-family:var(--f);font-size:12px;line-height:1.4;
+  overflow-x:hidden;
+}
+
+/* Scrollbar Fusion style */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:#666}
+
+/* Header */
+.hdr{
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  padding:8px 12px 7px;
+  font-size:11px;font-weight:600;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--text);
+  display:flex;align-items:center;gap:7px;
+  user-select:none;
+}
+.hdr-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--acc);flex-shrink:0;
+}
+
+/* Section */
+.sec{padding:10px 12px 6px}
+.sec-lbl{
+  font-size:10px;font-weight:700;
+  color:var(--text2);text-transform:uppercase;
+  letter-spacing:.08em;margin-bottom:7px;
+}
+.div{height:1px;background:var(--border);opacity:.5}
+
+/* Field */
+.fld{display:flex;align-items:center;min-height:26px;margin-bottom:5px}
+.fld-lbl{
+  width:108px;flex-shrink:0;
+  color:var(--text2);font-size:11px;
+  padding-right:8px;
+}
+.ctrl{flex:1;display:flex;align-items:center;gap:5px}
+.unit{color:var(--text2);font-size:10px;width:16px;flex-shrink:0}
+
+/* Inputs */
+input[type=number],input[type=text],select{
+  background:var(--input);border:1px solid var(--border);
+  border-radius:var(--r);color:var(--text);
+  font-family:var(--f);font-size:12px;
+  padding:0 7px;height:24px;outline:none;
+  transition:border-color .1s,background .1s;
+  width:100%;
+}
+input[type=number]{width:62px;flex-shrink:0;text-align:right}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+input:focus,select:focus{border-color:var(--border-focus);background:var(--bg2)}
+input:hover:not(:focus),select:hover:not(:focus){border-color:#888}
+
+/* Select */
+select{
+  -webkit-appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23ababab'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 8px center;
+  padding-right:22px;
+}
+select option{background:#3c3c3c;color:#e0e0e0}
+
+/* Range */
+input[type=range]{
+  flex:1;height:4px;
+  -webkit-appearance:none;
+  background:var(--border);border-radius:2px;
+  outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:14px;height:14px;
+  background:var(--acc);border-radius:50%;
+  border:2px solid var(--acc-dark);
+  cursor:pointer;transition:background .1s;
+}
+input[type=range]:hover::-webkit-slider-thumb{background:var(--acc-h)}
+
+/* Tip buttons */
+.tip-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px}
+.tip-btn{
+  height:30px;
+  background:var(--input);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  color:var(--text2);font-size:11px;
+  font-family:var(--f);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  transition:all .1s;user-select:none;
+}
+.tip-btn:hover{border-color:#888;color:var(--text)}
+.tip-btn.active{
+  background:#0d4a6e;border-color:var(--acc);color:#4cc8f4;
+}
+.tip-btn.wide{grid-column:1/-1}
+.tip-icon{font-size:14px;line-height:1}
+
+/* OK button — Fusion blue exact */
+.btn-ok{
+  display:block;width:calc(100% - 24px);
+  margin:10px 12px;height:32px;
+  background:var(--acc);
+  border:1px solid var(--acc-dark);
+  border-bottom:2px solid var(--acc-dark);
+  border-radius:var(--r);
+  color:#fff;font-family:var(--f);
+  font-size:12px;font-weight:600;
+  letter-spacing:.03em;cursor:pointer;
+  transition:background .1s;
+}
+.btn-ok:hover:not(:disabled){background:var(--acc-h)}
+.btn-ok:active:not(:disabled){background:var(--acc-dark);border-bottom-width:1px}
+.btn-ok:disabled{
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--text2);cursor:default;
+}
+
+/* Cancel button */
+.btn-cancel{
+  display:block;width:calc(100% - 24px);
+  margin:-4px 12px 10px;height:28px;
+  background:transparent;border:1px solid var(--border);
+  border-radius:var(--r);color:var(--text2);
+  font-family:var(--f);font-size:11px;cursor:pointer;
+  transition:all .1s;
+}
+.btn-cancel:hover{border-color:#888;color:var(--text)}
+
+/* Banner snap (alipire la fata) */
+.snap-banner{
+  margin:0 12px 8px;padding:6px 10px;
+  background:#0a3a55;border:1px solid var(--acc);border-radius:var(--r);
+  color:#4cc8f4;font-size:11px;font-weight:500;
+  display:flex;align-items:center;gap:6px;
+}
+
+/* Status */
+.status{
+  margin:0 12px 8px;padding:6px 9px;
+  border-radius:var(--r);font-size:11px;
+  display:none;align-items:center;gap:6px;
+}
+.status.ok{background:var(--ok-bg);border:1px solid var(--ok-b);color:var(--ok-t);display:flex}
+.status.err{background:var(--err-bg);border:1px solid var(--err-b);color:var(--err-t);display:flex}
+.status.busy{background:var(--busy-bg);border:1px solid var(--busy-b);color:var(--busy-t);display:flex}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.ok .dot{background:var(--ok-t)}
+.err .dot{background:var(--err-t)}
+.busy .dot{background:var(--busy-t);animation:pulse .9s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* History */
+.hist{padding:4px 12px 10px}
+.hist-lbl{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.hi{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:4px 8px;background:var(--bg2);
+  border:1px solid var(--border);border-radius:var(--r);
+  margin-bottom:3px;font-size:11px;
+}
+.hi-d{color:var(--text2);font-size:10px}
+
+/* Hidden field rows */
+.fld.hide{display:none}
+</style>
+</head>
+<body>
+
+<div class="hdr"><span class="hdr-dot"></span>Corp mobilier nou</div>
+<div class="snap-banner" id="snapBanner" style="display:none"></div>
+
+<!-- Tip -->
+<div class="sec">
+  <div class="sec-lbl">Tip corp</div>
+  <div class="tip-grid">
+    <button class="tip-btn active" data-tip="corp_baza" onclick="selTip(this)">
+      <span class="tip-icon">▭</span>Bază
+    </button>
+    <button class="tip-btn" data-tip="corp_suspendat" onclick="selTip(this)">
+      <span class="tip-icon">▫</span>Suspendat
+    </button>
+    <button class="tip-btn" data-tip="corp_inalt" onclick="selTip(this)">
+      <span class="tip-icon">▮</span>Înalt
+    </button>
+    <button class="tip-btn" data-tip="noptiera" onclick="selTip(this)">
+      <span class="tip-icon">▢</span>Noptieră
+    </button>
+    <button class="tip-btn" data-tip="biblioteca" onclick="selTip(this)">
+      <span class="tip-icon">≡</span>Bibliotecă
+    </button>
+    <button class="tip-btn" data-tip="dulap" onclick="selTip(this)">
+      <span class="tip-icon">⊟</span>Dulap
+    </button>
+    <button class="tip-btn" data-tip="pat" onclick="selTip(this)">
+      <span class="tip-icon">🛏</span>Pat
+    </button>
+    <button class="tip-btn" data-tip="masa" onclick="selTip(this)">
+      <span class="tip-icon">⊓</span>Masă
+    </button>
+  </div>
+</div>
+<div class="div"></div>
+
+<!-- Dimensiuni -->
+<div class="sec">
+  <div class="sec-lbl">Dimensiuni</div>
+  <div class="fld">
+    <span class="fld-lbl" id="lbl_l">Lățime</span>
+    <div class="ctrl">
+      <input type="number" id="latime" value="600" min="100" max="3000" oninput="ss('latime','sl_l')">
+      <input type="range"  id="sl_l"   value="600" min="100" max="2000" oninput="sn('sl_l','latime')">
+      <span class="unit">mm</span>
+    </div>
+  </div>
+  <div class="fld">
+    <span class="fld-lbl" id="lbl_i">Înălțime</span>
+    <div class="ctrl">
+      <input type="number" id="inaltime" value="720" min="100" max="3000" oninput="ss('inaltime','sl_i')">
+      <input type="range"  id="sl_i"     value="720" min="100" max="2400" oninput="sn('sl_i','inaltime')">
+      <span class="unit">mm</span>
+    </div>
+  </div>
+  <div class="fld">
+    <span class="fld-lbl" id="lbl_a">Adâncime</span>
+    <div class="ctrl">
+      <input type="number" id="adancime" value="560" min="100" max="2500" oninput="ss('adancime','sl_a')">
+      <input type="range"  id="sl_a"     value="560" min="100" max="2200" oninput="sn('sl_a','adancime')">
+      <span class="unit">mm</span>
+    </div>
+  </div>
+</div>
+<div class="div"></div>
+
+<!-- Configurare suplimentară (rafturi / pat) -->
+<div class="sec" id="sec_extra" style="display:none">
+  <div class="sec-lbl" id="lbl_extra">Configurare</div>
+  <div class="fld hide" id="fld_rafturi">
+    <span class="fld-lbl">Rafturi</span>
+    <div class="ctrl">
+      <input type="number" id="nr_rafturi" value="4" min="1" max="10" step="1">
+      <span class="unit">buc</span>
+    </div>
+  </div>
+  <div class="fld hide" id="fld_cadru">
+    <span class="fld-lbl">Înălțime cadru</span>
+    <div class="ctrl">
+      <input type="number" id="inaltime_cadru" value="250" min="100" max="500" step="10">
+      <span class="unit">mm</span>
+    </div>
+  </div>
+  <div class="fld hide" id="fld_lamele">
+    <span class="fld-lbl">Număr lamele</span>
+    <div class="ctrl">
+      <input type="number" id="nr_lamele" value="14" min="0" max="30" step="1">
+      <span class="unit">buc</span>
+    </div>
+  </div>
+  <div class="fld hide" id="fld_sectiune">
+    <span class="fld-lbl">Secțiune picior</span>
+    <div class="ctrl">
+      <input type="number" id="sectiune_picior" value="50" min="20" max="150" step="5">
+      <span class="unit">mm</span>
+    </div>
+  </div>
+  <div class="fld hide" id="fld_inset">
+    <span class="fld-lbl">Inset picior</span>
+    <div class="ctrl">
+      <input type="number" id="inset_picior" value="50" min="0" max="300" step="5">
+      <span class="unit">mm</span>
+    </div>
+  </div>
+  <div class="fld hide" id="fld_rama">
+    <span class="fld-lbl">Înălțime ramă</span>
+    <div class="ctrl">
+      <input type="number" id="inaltime_rama" value="80" min="0" max="200" step="10">
+      <span class="unit">mm</span>
+    </div>
+  </div>
+</div>
+<div class="div" id="div_extra" style="display:none"></div>
+
+<!-- Material -->
+<div class="sec">
+  <div class="sec-lbl">Material</div>
+  <div class="fld">
+    <span class="fld-lbl">Material</span>
+    <div class="ctrl">
+      <select id="material">
+        <option value="PAL melaminat" selected>PAL melaminat</option>
+        <option value="MDF">MDF</option>
+        <option value="PAL brut">PAL brut</option>
+        <option value="Lemn masiv">Lemn masiv</option>
+      </select>
+    </div>
+  </div>
+  <div class="fld">
+    <span class="fld-lbl">Grosime PAL</span>
+    <div class="ctrl">
+      <input type="number" id="grosime" value="18" min="1" max="50" step="1">
+      <span class="unit">mm</span>
+    </div>
+  </div>
+</div>
+<div class="div"></div>
+
+<!-- Identificare -->
+<div class="sec">
+  <div class="sec-lbl">Identificare</div>
+  <div class="fld">
+    <span class="fld-lbl">Nume</span>
+    <div class="ctrl">
+      <input type="text" id="nume" value="Corp nou" maxlength="40">
+    </div>
+  </div>
+</div>
+
+<button class="btn-ok" id="btnOk" onclick="gen()">OK</button>
+
+
+<div class="status" id="st"><span class="dot"></span><span id="stxt"></span></div>
+
+<div class="hist" id="hist" style="display:none">
+  <div class="hist-lbl">Generate</div>
+  <div id="hlist"></div>
+</div>
+
+<script>
+var _tip='corp_baza',_h=[];
+
+// Presets per tip: [latime, inaltime, adancime, nume_default]
+var _P={
+  corp_baza      : [600, 720, 560, 'Corp baza'],
+  corp_suspendat : [600, 360, 320, 'Corp suspendat'],
+  corp_inalt     : [600, 2100, 560, 'Corp inalt'],
+  noptiera       : [450, 550, 400, 'Noptiera'],
+  biblioteca     : [800, 1800, 320, 'Biblioteca'],
+  dulap          : [1000, 2200, 600, 'Dulap'],
+  pat            : [1600, 900, 2000, 'Pat'],
+  masa           : [1200, 750, 900, 'Masa']
+};
+
+// Etichete dinamice [latime_lbl, inaltime_lbl, adancime_lbl]
+var _LBL={
+  pat:  ['Lățime saltea', 'Înălțime tăblie', 'Lungime saltea'],
+  masa: ['Lățime blat',   'Înălțime masă',   'Adâncime blat']
+};
+var _LBL_DEFAULT = ['Lățime', 'Înălțime', 'Adâncime'];
+
+// Tipuri care arată câmpul "Rafturi"
+var _RAFTURI = ['biblioteca', 'dulap'];
+// Tipuri care arată câmpurile pat (cadru + lamele)
+var _PAT = ['pat'];
+// Tipuri care arată câmpurile masă (sectiune + inset picior)
+var _MASA = ['masa'];
+
+function selTip(b){
+  document.querySelectorAll('.tip-btn').forEach(function(x){x.classList.remove('active')});
+  b.classList.add('active');
+  _tip = b.dataset.tip;
+  var p = _P[_tip];
+  if(p){
+    sv('latime', p[0]);
+    sv('inaltime', p[1]);
+    sv('adancime', p[2]);
+    // Auto-update nume daca utilizatorul nu l-a editat manual prea mult
+    var inp = document.getElementById('nume');
+    var current = inp.value.trim();
+    // Daca numele coincide cu un preset (sau e Corp nou), update la cel nou
+    var matchesPreset = current === 'Corp nou' || Object.keys(_P).some(function(k){
+      return current === _P[k][3] || current.match(new RegExp('^'+_P[k][3]+'( \\d+)?$'));
+    });
+    if(matchesPreset) inp.value = p[3];
+  }
+
+  // Update etichete
+  var lbl = _LBL[_tip] || _LBL_DEFAULT;
+  document.getElementById('lbl_l').textContent = lbl[0];
+  document.getElementById('lbl_i').textContent = lbl[1];
+  document.getElementById('lbl_a').textContent = lbl[2];
+
+  // Update vizibilitate campuri extra
+  var showRafturi = _RAFTURI.indexOf(_tip) >= 0;
+  var showPat = _PAT.indexOf(_tip) >= 0;
+  var showMasa = _MASA.indexOf(_tip) >= 0;
+  var showExtra = showRafturi || showPat || showMasa;
+
+  document.getElementById('sec_extra').style.display = showExtra ? '' : 'none';
+  document.getElementById('div_extra').style.display = showExtra ? '' : 'none';
+  document.getElementById('fld_rafturi').classList.toggle('hide', !showRafturi);
+  document.getElementById('fld_cadru').classList.toggle('hide', !showPat);
+  document.getElementById('fld_lamele').classList.toggle('hide', !showPat);
+  document.getElementById('fld_sectiune').classList.toggle('hide', !showMasa);
+  document.getElementById('fld_inset').classList.toggle('hide', !showMasa);
+  document.getElementById('fld_rama').classList.toggle('hide', !showMasa);
+
+  // Default valori rafturi per tip
+  if(_tip === 'dulap'){ document.getElementById('nr_rafturi').value = 3; }
+  else if(_tip === 'biblioteca'){ document.getElementById('nr_rafturi').value = 4; }
+}
+
+function sv(id,v){
+  document.getElementById(id).value=v;
+  var m={'latime':'sl_l','inaltime':'sl_i','adancime':'sl_a'};
+  var s=document.getElementById(m[id]);if(s)s.value=v;
+}
+function ss(ni,si){document.getElementById(si).value=document.getElementById(ni).value;}
+function sn(si,ni){document.getElementById(ni).value=document.getElementById(si).value;}
+function setSt(m,t){var e=document.getElementById('st');e.className='status '+t;document.getElementById('stxt').textContent=m;}
+
+function gen(){
+  var g = parseFloat(document.getElementById('grosime').value) || 18;
+  var l = parseFloat(document.getElementById('latime').value) || 600;
+  var h = parseFloat(document.getElementById('inaltime').value) || 720;
+  var a = parseFloat(document.getElementById('adancime').value) || 560;
+
+  // Validare specifica per tip
+  if(_tip === 'pat'){
+    if(l < 600){ setSt('Lățimea saltea este prea mică (min 600 mm).', 'err'); return; }
+    if(a < 1000){ setSt('Lungimea saltea este prea mică (min 1000 mm).', 'err'); return; }
+  } else if(_tip === 'masa'){
+    var sec = parseFloat(document.getElementById('sectiune_picior').value) || 50;
+    var ins = parseFloat(document.getElementById('inset_picior').value) || 50;
+    var minDim = 2*(sec + ins) + 100;
+    if(l < minDim){ setSt('Lățime prea mică pentru picioare ('+minDim+' min).', 'err'); return; }
+    if(a < minDim){ setSt('Adâncime prea mică pentru picioare ('+minDim+' min).', 'err'); return; }
+    if(h < g + 200){ setSt('Înălțime masă prea mică (min '+(g+200)+').', 'err'); return; }
+  } else if(_tip === 'dulap'){
+    if(l < 3*g + 100){ setSt('Lățimea e prea mică pentru divizor + rafturi.', 'err'); return; }
+  } else {
+    if(l < g*2 + 50){ setSt('Lățimea e prea mică față de grosimea PAL.', 'err'); return; }
+  }
+
+  var payload = {
+    tip: _tip,
+    latime: l, inaltime: h, adancime: a,
+    grosime: g,
+    material: document.getElementById('material').value,
+    nume: document.getElementById('nume').value.trim() || 'Corp nou'
+  };
+
+  // Adauga parametri specifici
+  if(_RAFTURI.indexOf(_tip) >= 0){
+    payload.nr_rafturi = parseInt(document.getElementById('nr_rafturi').value) || 1;
+  }
+  if(_PAT.indexOf(_tip) >= 0){
+    payload.inaltime_cadru = parseFloat(document.getElementById('inaltime_cadru').value) || 250;
+    payload.nr_lamele = parseInt(document.getElementById('nr_lamele').value);
+    if(isNaN(payload.nr_lamele)) payload.nr_lamele = 14;
+  }
+  if(_MASA.indexOf(_tip) >= 0){
+    payload.sectiune_picior = parseFloat(document.getElementById('sectiune_picior').value) || 50;
+    payload.inset_picior = parseFloat(document.getElementById('inset_picior').value) || 50;
+    payload.inaltime_rama = parseFloat(document.getElementById('inaltime_rama').value);
+    if(isNaN(payload.inaltime_rama)) payload.inaltime_rama = 80;
+  }
+
+  adsk.fusionSendData('genereaza_corp', JSON.stringify(payload));
+}
+
+function cancel(){
+  try{adsk.fusionSendData('inchide','');}catch(e){}
+}
+
+function raspuns(json){
+  try{
+    var r=JSON.parse(json);
+    if(r.ok){
+      setSt('Creat: '+r.nume,'ok');
+      setTimeout(function(){
+        document.getElementById('st').style.display='none';
+        try{ adsk.fusionSendData('inchide',''); }catch(e){}
+      }, 1200);
+      var dim=document.getElementById('latime').value+'x'+
+              document.getElementById('inaltime').value+'x'+
+              document.getElementById('adancime').value+' mm';
+      _h.push({n:r.nume,d:dim});if(_h.length>5)_h.shift();
+      var hs=document.getElementById('hist');hs.style.display='block';
+      var hl=document.getElementById('hlist');hl.innerHTML='';
+      _h.slice().reverse().forEach(function(x){
+        hl.innerHTML+='<div class="hi"><span>'+x.n+'</span><span class="hi-d">'+x.d+'</span></div>';
+      });
+      var inp=document.getElementById('nume');
+      var m=inp.value.match(/^(.*?)(\d+)$/);
+      inp.value=m?m[1]+(parseInt(m[2])+1):inp.value+' 2';
+    }else{
+      setSt('Eroare: '+r.eroare,'err');
+      setTimeout(function(){ document.getElementById('st').style.display='none'; }, 4000);
+    }
+  }catch(e){setSt('Eroare răspuns','err');}
+}
+// Handler primit de la Python — afiseaza/ascunde banner-ul de snap
+function snap_setat(json){
+  try{
+    var r = JSON.parse(json);
+    var b = document.getElementById('snapBanner');
+    if(r.snap){
+      b.style.display = 'flex';
+      b.innerHTML = '📌 Spate corp nou aliniat la punct: <b>(' +
+                    r.x + ', ' + r.y + ', ' + r.z + ')</b> mm — corp se extinde în față';
+    }else{
+      b.style.display = 'none';
+    }
+  }catch(e){}
+}
+
+</script>
+</body>
+</html>

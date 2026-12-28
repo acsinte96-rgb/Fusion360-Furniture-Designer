@@ -1,0 +1,11 @@
+{
+    "autodeskProduct": "Fusion",
+    "type": "addin",
+    "id": "c7f2a931-5e82-4c1d-9d3f-8c2e85f620ab",
+    "author": "MOBIA",
+    "description": { "": "Sistem proiectare mobilier" },
+    "version": "2.0.0",
+    "runOnStartup": false,
+    "supportedOS": "windows|mac",
+    "editEnabled": true
+}

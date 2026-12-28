@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#3c3c3c;--bg2:#474747;--bg3:#525252;--input:#404040;--border:#636363;--border-f:#0696d7;--t:#e0e0e0;--t2:#ababab;--acc:#0696d7;--acc-h:#19a8e8;--acc-d:#0580bb;--ok-bg:#1d3a1d;--ok-b:#2a562a;--ok-t:#72c472;--err-bg:#3a1d1d;--err-b:#562a2a;--err-t:#e07070;--r:3px;--f:'Segoe UI',system-ui,sans-serif}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg:#ffffff; --bg2:#f5f5f5; --bg3:#e8e8e8;
+    --input:#ffffff; --border:#c8c8c8; --border-f:#0696d7;
+    --t:#1a1a1a; --t2:#555555;
+    --acc:#0696d7; --acc-h:#19a8e8; --acc-d:#0580bb;
+    --ok-bg:#e8f5e8; --ok-b:#a5d6a5; --ok-t:#2d6f2d;
+    --err-bg:#fbe9e9; --err-b:#e5acac; --err-t:#a02828;
+    --busy-bg:#fff4e0; --busy-b:#e5c890; --busy-t:#9a6800;
+  }
+  select option { background:#ffffff; color:#1a1a1a; }
+  ::-webkit-scrollbar-track { background:#f0f0f0; }
+  ::-webkit-scrollbar-thumb { background:#c8c8c8; }
+  ::-webkit-scrollbar-thumb:hover { background:#a0a0a0; }
+  .tip-btn.active { background:#e5f3fb; }
+  .tip-btn:hover { border-color:#888; }
+  .tip-btn.active .tip-lbl { color:#0580bb; }
+  .tip-card.active { background:#e5f3fb; }
+  .tip-card.active .tip-name { color:#0580bb; }
+}
+
+html,body{background:var(--bg);color:var(--t);font-family:var(--f);font-size:12px}
+.hdr{background:var(--bg2);border-bottom:1px solid var(--border);padding:8px 12px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.hdr-dot{width:8px;height:8px;border-radius:50%;background:#c89650;flex-shrink:0}
+.sec{padding:8px 12px 4px}
+.sec-lbl{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px}
+.div{height:1px;background:var(--border);opacity:.4;margin:4px 0}
+.tip-row{display:flex;gap:4px;padding:0 12px 6px}
+.tip-btn{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:8px 2px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .1s;font-family:var(--f);min-width:0}
+.tip-btn:hover{border-color:#888}
+.tip-btn.active{border-color:var(--acc);background:#0a3a55}
+.tip-btn svg{width:30px;height:30px}
+.tip-lbl{font-size:9px;color:var(--t2);font-weight:500;white-space:nowrap}
+.tip-btn.active .tip-lbl{color:#4cc8f4}
+.fld{display:flex;align-items:center;margin-bottom:5px}
+.fld-lbl{width:130px;flex-shrink:0;color:var(--t2);font-size:11px}
+.ctrl{display:flex;align-items:center;gap:5px}
+.unit{color:var(--t2);font-size:10px;min-width:20px}
+input[type=number]{width:64px;background:var(--input);border:1px solid var(--border);border-radius:var(--r);color:var(--t);font-size:12px;padding:0 7px;height:24px;outline:none;text-align:right;font-family:var(--f)}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+input[type=number]:focus{border-color:var(--border-f)}
+select{background:var(--input);border:1px solid var(--border);border-radius:var(--r);color:var(--t);font-size:11px;padding:0 6px;height:24px;outline:none;font-family:var(--f);flex:1}
+select option{background:#3c3c3c}
+.cond{display:none}.cond.show{display:block}
+.btn-ok{display:block;width:calc(100% - 24px);margin:8px 12px;height:32px;background:var(--acc);border:1px solid var(--acc-d);border-bottom:2px solid var(--acc-d);border-radius:var(--r);color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--f);transition:background .1s}
+.btn-ok:hover{background:var(--acc-h)}
+.status{margin:0 12px 8px;padding:6px 9px;border-radius:var(--r);font-size:11px;display:none;align-items:center;gap:6px}
+.status.ok{background:var(--ok-bg);border:1px solid var(--ok-b);color:var(--ok-t);display:flex}
+.status.err{background:var(--err-bg);border:1px solid var(--err-b);color:var(--err-t);display:flex}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.ok .dot{background:var(--ok-t)}.err .dot{background:var(--err-t)}
+</style>
+</head>
+<body>
+<div class="hdr"><span class="hdr-dot"></span>Feronerie</div>
+
+<div class="sec"><div class="sec-lbl">Tip feronerie</div></div>
+<div class="tip-row">
+  <div class="tip-btn active" data-tip="auto" onclick="selTip(this)">
+    <svg viewBox="0 0 36 36" fill="none">
+      <rect x="2" y="8" width="13" height="20" fill="#4a7fa5" opacity=".7"/>
+      <rect x="21" y="8" width="13" height="20" fill="#4a7fa5" opacity=".7"/>
+      <!-- letter A in a circle to indicate AUTO -->
+      <circle cx="18" cy="18" r="7" fill="#c89650" stroke="#8a6020" stroke-width=".5"/>
+      <text x="18" y="22" font-family="Segoe UI,sans-serif" font-size="10" font-weight="700"
+            text-anchor="middle" fill="#3a2a10">A</text>
+    </svg>
+    <span class="tip-lbl">Auto</span>
+  </div>
+  <div class="tip-btn" data-tip="cep" onclick="selTip(this)">
+    <svg viewBox="0 0 36 36" fill="none">
+      <rect x="2" y="8" width="13" height="20" fill="#4a7fa5" opacity=".7"/>
+      <rect x="21" y="8" width="13" height="20" fill="#4a7fa5" opacity=".7"/>
+      <rect x="12" y="15" width="12" height="6" rx="3" fill="#c89650"/>
+      <rect x="6" y="15" width="6" height="6" rx="2" fill="#1a1a1a" opacity=".8"/>
+      <rect x="24" y="15" width="6" height="6" rx="2" fill="#1a1a1a" opacity=".8"/>
+    </svg>
+    <span class="tip-lbl">Cep lemn</span>
+  </div>
+  <div class="tip-btn" data-tip="surub" onclick="selTip(this)">
+    <svg viewBox="0 0 36 36" fill="none">
+      <rect x="2" y="8" width="13" height="20" fill="#4a7fa5" opacity=".7"/>
+      <rect x="21" y="8" width="13" height="20" fill="#4a7fa5" opacity=".7"/>
+      <rect x="10" y="17" width="16" height="2" fill="#aaa"/>
+      <rect x="8" y="15" width="4" height="6" rx="1" fill="#888"/>
+      <line x1="14" y1="16.5" x2="26" y2="16.5" stroke="#777" stroke-width=".5"/>
+      <line x1="14" y1="19.5" x2="26" y2="19.5" stroke="#777" stroke-width=".5"/>
+    </svg>
+    <span class="tip-lbl">Șurub</span>
+  </div>
+  <div class="tip-btn" data-tip="mixt" onclick="selTip(this)">
+    <svg viewBox="0 0 36 36" fill="none">
+      <rect x="2" y="8" width="13" height="20" fill="#4a7fa5" opacity=".7"/>
+      <rect x="21" y="8" width="13" height="20" fill="#4a7fa5" opacity=".7"/>
+      <!-- 1: surub sus -->
+      <rect x="10" y="6" width="16" height="2" fill="#aaa"/>
+      <rect x="8" y="4" width="4" height="6" rx="1" fill="#888"/>
+      <!-- 2: cep mijloc-sus -->
+      <rect x="12" y="14" width="12" height="3" rx="1.5" fill="#c89650"/>
+      <!-- 3: surub mijloc -->
+      <rect x="10" y="19" width="16" height="2" fill="#aaa"/>
+      <rect x="8" y="17" width="4" height="6" rx="1" fill="#888"/>
+      <!-- 4: cep mijloc-jos -->
+      <rect x="12" y="25" width="12" height="3" rx="1.5" fill="#c89650"/>
+      <!-- 5: surub jos -->
+      <rect x="10" y="30" width="16" height="2" fill="#aaa"/>
+      <rect x="8" y="28" width="4" height="6" rx="1" fill="#888"/>
+    </svg>
+    <span class="tip-lbl">Mixt</span>
+  </div>
+  <div class="tip-btn" data-tip="lamello" onclick="selTip(this)">
+    <svg viewBox="0 0 36 36" fill="none">
+      <rect x="2" y="8" width="13" height="20" fill="#4a7fa5" opacity=".7"/>
+      <rect x="21" y="8" width="13" height="20" fill="#4a7fa5" opacity=".7"/>
+      <!-- biscuit ovoidal central -->
+      <ellipse cx="18" cy="18" rx="9" ry="3.5" fill="#d4a960"/>
+      <ellipse cx="18" cy="18" rx="9" ry="3.5" fill="none" stroke="#8a6020" stroke-width=".5"/>
+      <!-- striatii biscuit -->
+      <line x1="13" y1="17.5" x2="13" y2="18.5" stroke="#8a6020" stroke-width=".5"/>
+      <line x1="18" y1="16.8" x2="18" y2="19.2" stroke="#8a6020" stroke-width=".5"/>
+      <line x1="23" y1="17.5" x2="23" y2="18.5" stroke="#8a6020" stroke-width=".5"/>
+    </svg>
+    <span class="tip-lbl">Lamello</span>
+  </div>
+</div>
+
+<div class="div"></div>
+
+<div class="sec">
+  <div class="sec-lbl">Distribuție pe corp</div>
+  <div class="fld">
+    <span class="fld-lbl">Distanță de la margine</span>
+    <div class="ctrl"><input type="number" id="offset_cant" value="32" min="5" max="150"><span class="unit">mm</span></div>
+  </div>
+  <div class="fld">
+    <span class="fld-lbl">Pas distribuție</span>
+    <div class="ctrl"><input type="number" id="distanta" value="64" min="16" max="200"><span class="unit">mm</span></div>
+  </div>
+  <div class="fld">
+    <span class="fld-lbl">Offset față grosime</span>
+    <div class="ctrl"><input type="number" id="offset_grosime" value="9" min="0" max="50"><span class="unit">mm</span></div>
+  </div>
+  <div class="fld">
+    <span class="fld-lbl">Estimare bucăți</span>
+    <div class="ctrl"><input type="text" id="nr_conectori" value="—" readonly style="width:90px;background:#333;color:#4cc8f4;font-weight:700;text-align:center;border:1px solid #555;border-radius:3px;height:24px;font-size:12px"></div>
+  </div>
+</div>
+
+<div class="div"></div>
+
+<div id="opt-auto" class="cond show">
+  <div class="sec">
+    <div class="sec-lbl">Auto — alege tipul potrivit per îmbinare</div>
+    <div style="padding:6px 4px;color:var(--t2);font-size:11px;line-height:1.5">
+      • <b style="color:#c89650">Cabinet</b>: mixt (șurub la margini + mijloc, cep restul)<br>
+      • <b style="color:#c89650">Pat</b>: șurub la longeron↔tăblie, cep la lamele<br>
+      • <b style="color:#c89650">Masă</b>: șurub la picior↔ramă, cep la blat↔ramă
+    </div>
+  </div>
+</div>
+
+<div id="opt-cep" class="cond">
+  <div class="sec">
+    <div class="sec-lbl">Cep din lemn</div>
+    <div class="fld">
+      <span class="fld-lbl">Diametru</span>
+      <div class="ctrl"><select id="cep_diam"><option value="6">6 mm</option><option value="8" selected>8 mm</option><option value="10">10 mm</option><option value="12">12 mm</option></select></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Lungime cep</span>
+      <div class="ctrl"><input type="number" id="cep_lung" value="30" min="10" max="80"><span class="unit">mm</span></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Adâncime frezare</span>
+      <div class="ctrl"><input type="number" id="cep_adanc" value="15" min="5" max="40"><span class="unit">mm</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="opt-surub" class="cond">
+  <div class="sec">
+    <div class="sec-lbl">Șurub</div>
+    <div class="fld">
+      <span class="fld-lbl">Diametru</span>
+      <div class="ctrl"><select id="surub_diam"><option value="3.5">3.5 mm</option><option value="4" selected>4 mm</option><option value="5">5 mm</option></select></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Lungime</span>
+      <div class="ctrl"><input type="number" id="surub_lung" value="40" min="16" max="100"><span class="unit">mm</span></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Cap</span>
+      <div class="ctrl"><select id="surub_cap"><option value="tx">Torx</option><option value="pz" selected>Pozidriv</option><option value="hex">Hex</option></select></div>
+    </div>
+  </div>
+</div>
+
+<div id="opt-mixt" class="cond">
+  <div class="sec">
+    <div class="sec-lbl">Mixt — primul / mijloc / ultim = șurub, restul = cep</div>
+    <div class="fld">
+      <span class="fld-lbl">Cep — diametru</span>
+      <div class="ctrl"><select id="mixt_cep_diam"><option value="6">6 mm</option><option value="8" selected>8 mm</option><option value="10">10 mm</option></select></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Cep — adâncime</span>
+      <div class="ctrl"><input type="number" id="mixt_cep_adanc" value="15" min="5" max="40"><span class="unit">mm</span></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Șurub — diametru</span>
+      <div class="ctrl"><select id="mixt_surub_diam"><option value="3.5">3.5 mm</option><option value="4" selected>4 mm</option><option value="5">5 mm</option></select></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Șurub — lungime</span>
+      <div class="ctrl"><input type="number" id="mixt_surub_lung" value="40" min="16" max="100"><span class="unit">mm</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="opt-lamello" class="cond">
+  <div class="sec">
+    <div class="sec-lbl">Biscuit Lamello #10 (53×19×4 mm)</div>
+    <div class="fld">
+      <span class="fld-lbl">Adâncime slot</span>
+      <div class="ctrl"><input type="number" id="lam_adanc" value="10" min="5" max="20"><span class="unit">mm</span></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Lungime slot</span>
+      <div class="ctrl"><input type="number" id="lam_lung" value="53" min="40" max="65"><span class="unit">mm</span></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Grosime slot</span>
+      <div class="ctrl"><input type="number" id="lam_gros" value="4" min="3" max="6" step="0.5"><span class="unit">mm</span></div>
+    </div>
+  </div>
+</div>
+
+<button class="btn-ok" onclick="aplica()">Aplică feronerie → selectează corpul</button>
+<div class="status" id="st"><span class="dot"></span><span id="stxt"></span></div>
+
+<script>
+var _tip='auto';
+function selTip(el){
+  document.querySelectorAll('.tip-btn').forEach(function(x){x.classList.remove('active')});
+  el.classList.add('active'); _tip=el.dataset.tip;
+  document.getElementById('opt-cep').classList.toggle('show',_tip==='cep');
+  document.getElementById('opt-surub').classList.toggle('show',_tip==='surub');
+  document.getElementById('opt-mixt').classList.toggle('show',_tip==='mixt');
+  document.getElementById('opt-lamello').classList.toggle('show',_tip==='lamello');
+  document.getElementById('opt-auto').classList.toggle('show',_tip==='auto');
+}
+function v(id){return parseFloat(document.getElementById(id).value)||0;}
+function vs(id){return document.getElementById(id).value;}
+function setSt(m,t){var e=document.getElementById('st');e.className='status '+t;document.getElementById('stxt').textContent=m;}
+
+function calcNr(){
+  var oc=v('offset_cant'), dist=v('distanta');
+  // Estimeaza cu adancime standard 560mm — formula uniforma (ca in conectori.py)
+  var D=560, util=D-2*oc;
+  var nr;
+  if(util<=0) nr=1;
+  else if(util<dist) nr=2;
+  else nr=Math.min(20, Math.ceil(util/dist)+1);
+  // 4 imbinari x nr per imbinare
+  document.getElementById('nr_conectori').value = nr + ' x4 = ' + (nr*4);
+}
+document.getElementById('offset_cant').addEventListener('input', calcNr);
+document.getElementById('distanta').addEventListener('input', calcNr);
+calcNr();
+
+function aplica(){
+  var d={tip:_tip,offset_cant:v('offset_cant'),distanta:v('distanta'),offset_grosime:v('offset_grosime')};
+  if(_tip==='cep'){
+    d.diam=v('cep_diam'); d.lung=v('cep_lung'); d.adanc=v('cep_adanc');
+  } else if(_tip==='surub'){
+    d.diam=parseFloat(vs('surub_diam')); d.lung=v('surub_lung'); d.cap=vs('surub_cap');
+  } else if(_tip==='mixt'){
+    d.cep_diam=parseFloat(vs('mixt_cep_diam'));
+    d.cep_adanc=v('mixt_cep_adanc');
+    d.surub_diam=parseFloat(vs('mixt_surub_diam'));
+    d.surub_lung=v('mixt_surub_lung');
+  } else if(_tip==='lamello'){
+    d.adanc=v('lam_adanc'); d.lung=v('lam_lung'); d.gros=v('lam_gros');
+  }
+  adsk.fusionSendData('aplica_conectori',JSON.stringify(d));
+}
+function raspuns(json){
+  try{
+    var r=JSON.parse(json);
+    if(r.ok){
+      setSt('Plasati: '+r.nr+' '+_tip,'ok');
+      document.getElementById('nr_conectori').value = r.nr + ' total';
+    }else{setSt('Eroare: '+r.eroare,'err');}
+  }catch(e){setSt('Eroare','err');}
+}
+</script>
+</body>
+</html>

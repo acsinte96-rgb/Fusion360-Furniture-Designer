@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#3c3c3c;--bg2:#474747;--bg3:#525252;--input:#404040;--border:#636363;--border-f:#0696d7;--t:#e0e0e0;--t2:#ababab;--acc:#0696d7;--acc-h:#19a8e8;--acc-d:#0580bb;--ok-bg:#1d3a1d;--ok-b:#2a562a;--ok-t:#72c472;--err-bg:#3a1d1d;--err-b:#562a2a;--err-t:#e07070;--r:3px;--f:'Segoe UI',system-ui,sans-serif}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg:#ffffff; --bg2:#f5f5f5; --bg3:#e8e8e8;
+    --input:#ffffff; --border:#c8c8c8; --border-f:#0696d7;
+    --t:#1a1a1a; --t2:#555555;
+    --acc:#0696d7; --acc-h:#19a8e8; --acc-d:#0580bb;
+    --ok-bg:#e8f5e8; --ok-b:#a5d6a5; --ok-t:#2d6f2d;
+    --err-bg:#fbe9e9; --err-b:#e5acac; --err-t:#a02828;
+    --busy-bg:#fff4e0; --busy-b:#e5c890; --busy-t:#9a6800;
+  }
+  select option { background:#ffffff; color:#1a1a1a; }
+  ::-webkit-scrollbar-track { background:#f0f0f0; }
+  ::-webkit-scrollbar-thumb { background:#c8c8c8; }
+  ::-webkit-scrollbar-thumb:hover { background:#a0a0a0; }
+  .tip-btn.active { background:#e5f3fb; }
+  .tip-btn:hover { border-color:#888; }
+  .tip-btn.active .tip-lbl { color:#0580bb; }
+  .tip-card.active { background:#e5f3fb; }
+  .tip-card.active .tip-name { color:#0580bb; }
+}
+
+html,body{background:var(--bg);color:var(--t);font-family:var(--f);font-size:12px}
+.hdr{background:var(--bg2);border-bottom:1px solid var(--border);padding:8px 12px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.hdr-dot{width:8px;height:8px;border-radius:50%;background:#c89650;flex-shrink:0}
+.sec{padding:8px 12px 4px}
+.sec-lbl{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px}
+.div{height:1px;background:var(--border);opacity:.4;margin:4px 0}
+.tip-row{display:flex;gap:4px;padding:0 12px 6px}
+.tip-btn{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:8px 2px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .1s;font-family:var(--f);min-width:0}
+.tip-btn:hover{border-color:#888}
+.tip-btn.active{border-color:var(--acc);background:#0a3a55}
+.tip-btn svg{width:30px;height:30px}
+.tip-lbl{font-size:9px;color:var(--t2);font-weight:500;white-space:nowrap}
+.tip-btn.active .tip-lbl{color:#4cc8f4}
+.fld{display:flex;align-items:center;margin-bottom:5px}
+.fld-lbl{width:140px;flex-shrink:0;color:var(--t2);font-size:11px}
+.ctrl{display:flex;align-items:center;gap:5px}
+.unit{color:var(--t2);font-size:10px;min-width:20px}
+input[type=number]{width:64px;background:var(--input);border:1px solid var(--border);border-radius:var(--r);color:var(--t);font-size:12px;padding:0 7px;height:24px;outline:none;text-align:right;font-family:var(--f)}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+input[type=number]:focus{border-color:var(--border-f)}
+select{background:var(--input);border:1px solid var(--border);border-radius:var(--r);color:var(--t);font-size:11px;padding:0 6px;height:24px;outline:none;font-family:var(--f);flex:1}
+select option{background:#3c3c3c}
+.cond{display:none}.cond.show{display:block}
+.chk-row{display:flex;align-items:center;gap:6px;margin-bottom:5px;padding:0 12px}
+.chk-row input[type=checkbox]{accent-color:var(--acc)}
+.chk-row label{color:var(--t2);font-size:11px;cursor:pointer}
+.btn-ok{display:block;width:calc(100% - 24px);margin:8px 12px;height:32px;background:var(--acc);border:1px solid var(--acc-d);border-bottom:2px solid var(--acc-d);border-radius:var(--r);color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--f);transition:background .1s}
+.btn-ok:hover{background:var(--acc-h)}
+.status{margin:0 12px 8px;padding:6px 9px;border-radius:var(--r);font-size:11px;display:none;align-items:center;gap:6px}
+.status.ok{background:var(--ok-bg);border:1px solid var(--ok-b);color:var(--ok-t);display:flex}
+.status.err{background:var(--err-bg);border:1px solid var(--err-b);color:var(--err-t);display:flex}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.ok .dot{background:var(--ok-t)}.err .dot{background:var(--err-t)}
+.info-box{margin:4px 12px;padding:5px 8px;background:#2a3a4a;border:1px solid #3a5a6a;border-radius:3px;font-size:10px;color:#8ab8d0}
+</style>
+</head>
+<body>
+<div class="hdr"><span class="hdr-dot"></span>Fronturi &amp; Interior</div>
+
+<div class="sec"><div class="sec-lbl">Tip front</div></div>
+<div class="tip-row">
+  <div class="tip-btn active" data-tip="usa" onclick="selTip(this)">
+    <svg viewBox="0 0 36 36" fill="none">
+      <rect x="4" y="3" width="28" height="30" rx="1" fill="#4a7fa5" opacity=".7"/>
+      <rect x="7" y="6" width="22" height="24" rx="1" fill="#3a6a8a" opacity=".5"/>
+      <circle cx="26" cy="18" r="2" fill="#c89650"/>
+    </svg>
+    <span class="tip-lbl">Front ușă</span>
+  </div>
+  <div class="tip-btn" data-tip="sertar" onclick="selTip(this)">
+    <svg viewBox="0 0 36 36" fill="none">
+      <rect x="4" y="3" width="28" height="8" rx="1" fill="#4a7fa5" opacity=".7"/>
+      <rect x="4" y="13" width="28" height="8" rx="1" fill="#4a7fa5" opacity=".7"/>
+      <rect x="4" y="23" width="28" height="8" rx="1" fill="#4a7fa5" opacity=".7"/>
+      <rect x="14" y="5" width="8" height="2" rx="1" fill="#c89650"/>
+      <rect x="14" y="15" width="8" height="2" rx="1" fill="#c89650"/>
+      <rect x="14" y="25" width="8" height="2" rx="1" fill="#c89650"/>
+    </svg>
+    <span class="tip-lbl">Front sertare</span>
+  </div>
+  <div class="tip-btn" data-tip="mixt" onclick="selTip(this)">
+    <svg viewBox="0 0 36 36" fill="none">
+      <!-- Zona usa sus -->
+      <rect x="4" y="3" width="28" height="15" rx="1" fill="#4a7fa5" opacity=".7"/>
+      <rect x="7" y="6" width="22" height="10" rx=".5" fill="#3a6a8a" opacity=".5"/>
+      <circle cx="26" cy="11" r="1.3" fill="#c89650"/>
+      <!-- Zona sertare jos -->
+      <rect x="4" y="20" width="28" height="5" rx="1" fill="#4a7fa5" opacity=".7"/>
+      <rect x="4" y="27" width="28" height="5" rx="1" fill="#4a7fa5" opacity=".7"/>
+      <rect x="14" y="21.5" width="8" height="1.5" rx=".5" fill="#c89650"/>
+      <rect x="14" y="28.5" width="8" height="1.5" rx=".5" fill="#c89650"/>
+    </svg>
+    <span class="tip-lbl">Mixt</span>
+  </div>
+  <div class="tip-btn" data-tip="polite" onclick="selTip(this)">
+    <svg viewBox="0 0 36 36" fill="none">
+      <!-- Conturul corpului (deschis, fara usa) -->
+      <rect x="4" y="3" width="28" height="30" rx="1" fill="none" stroke="#4a7fa5" stroke-width="1.5" opacity=".8"/>
+      <!-- Politele interne -->
+      <rect x="6" y="11" width="24" height="2" fill="#c89650" opacity=".9"/>
+      <rect x="6" y="18" width="24" height="2" fill="#c89650" opacity=".9"/>
+      <rect x="6" y="25" width="24" height="2" fill="#c89650" opacity=".9"/>
+    </svg>
+    <span class="tip-lbl">Polite</span>
+  </div>
+</div>
+
+<div class="div"></div>
+
+<!-- -- Opțiuni Ușă -- -->
+<div id="opt-usa" class="cond show">
+  <div class="sec">
+    <div class="sec-lbl">Front ușă</div>
+    <div class="fld">
+      <span class="fld-lbl">Număr uși</span>
+      <div class="ctrl"><select id="nr_usi"><option value="1" selected>1 ușă</option><option value="2">2 uși</option></select></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Grosime front (PAL)</span>
+      <div class="ctrl"><input type="number" id="grosime_front_usa" value="18" min="10" max="25"><span class="unit">mm</span></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Joc</span>
+      <div class="ctrl"><input type="number" id="joc_usa" value="2" min="0" max="5" step="0.5"><span class="unit">mm</span></div>
+    </div>
+  </div>
+  <div class="div"></div>
+  <div class="sec">
+    <div class="sec-lbl">Amenajare interioară</div>
+    <div class="fld">
+      <span class="fld-lbl">Polițe</span>
+      <div class="ctrl"><select id="nr_polite">
+        <option value="0">0</option><option value="1" selected>1</option>
+        <option value="2">2</option><option value="3">3</option>
+        <option value="4">4</option><option value="5">5</option>
+      </select></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Grosime poliță</span>
+      <div class="ctrl"><input type="number" id="g_polita" value="18" min="10" max="25"><span class="unit">mm</span></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Retragere față poliță</span>
+      <div class="ctrl"><input type="number" id="retragere_polita" value="20" min="0" max="50"><span class="unit">mm</span></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Separatoare verticale</span>
+      <div class="ctrl"><select id="nr_divizori">
+        <option value="0" selected>0</option><option value="1">1</option>
+        <option value="2">2</option><option value="3">3</option>
+      </select></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Grosime separatoare</span>
+      <div class="ctrl"><input type="number" id="g_divizor" value="18" min="10" max="25"><span class="unit">mm</span></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Retragere față separatoare</span>
+      <div class="ctrl"><input type="number" id="retragere_divizor" value="20" min="0" max="100"><span class="unit">mm</span></div>
+    </div>
+  </div>
+  <div class="div"></div>
+  <div class="sec">
+    <div class="sec-lbl">Sistem balamale Blum</div>
+    <div class="fld">
+      <span class="fld-lbl">Tip montaj</span>
+      <div class="ctrl"><select id="tip_balama">
+        <option value="aplicata" selected>Aplicată (110°)</option>
+        <option value="semi_incastrata">Semi-încastrată (110°)</option>
+        <option value="incastrata">Încastrată (110°)</option>
+      </select></div>
+    </div>
+  </div>
+  <div class="chk-row">
+    <input type="checkbox" id="blumotion_usa" checked>
+    <label for="blumotion_usa">Blumotion (închidere lentă)</label>
+  </div>
+  <div class="info-box" id="info_balama">Blum Clip Top 110° aplicată Blumotion — cod 71B3550B</div>
+</div>
+
+<!-- -- Opțiuni Sertar -- -->
+<div id="opt-sertar" class="cond">
+  <div class="sec">
+    <div class="sec-lbl">Fronturi sertare</div>
+    <div class="fld">
+      <span class="fld-lbl">Număr fronturi sertare</span>
+      <div class="ctrl"><select id="nr_sertare">
+        <option value="1">1</option><option value="2">2</option>
+        <option value="3" selected>3</option><option value="4">4</option>
+        <option value="5">5</option>
+      </select></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Grosime front (PAL)</span>
+      <div class="ctrl"><input type="number" id="grosime_front_sertar" value="18" min="10" max="25"><span class="unit">mm</span></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Rost între fronturi</span>
+      <div class="ctrl"><input type="number" id="joc_sertar" value="3" min="1" max="6" step="0.5"><span class="unit">mm</span></div>
+    </div>
+    <div class="fld">
+      <span class="fld-lbl">Înălțime front sertar</span>
+      <div class="ctrl"><select id="mod_h_sertar">
+        <option value="egal" selected>Egale</option>
+        <option value="custom">Personalizat</option>
+      </select></div>
+    </div>
+  </div>
+  <div id="custom_h" class="cond">
+    <div class="sec">
+      <div class="sec-lbl">Înălțimi personalizate (de sus în jos)</div>
+      <div id="custom_h_fields"></div>
+    </div>
+  </div>
+  <div class="div"></div>
+  <div class="sec">
+    <div class="sec-lbl">Sistem glisiere Blum</div>
+    <div class="fld">
+      <span class="fld-lbl">Tip glisieră</span>
+      <div class="ctrl"><select id="tip_glisiera">
+        <option value="30kg" selected>Movento 30kg</option>
+        <option value="40kg">Movento 40kg</option>
+        <option value="30kg_tipon">Movento 30kg TIP-ON</option>
+        <option value="40kg_tipon">Movento 40kg TIP-ON</option>
+      </select></div>
+    </div>
+  </div>
+  <div class="chk-row">
+    <input type="checkbox" id="construieste_sertar" checked>
+    <label for="construieste_sertar">Generează cutie sertar</label>
+  </div>
+  <div id="opt_cutie" class="cond show">
+    <div class="sec">
+      <div class="fld">
+        <span class="fld-lbl">Grosime laterale sertar</span>
+        <div class="ctrl"><input type="number" id="g_lat_sertar" value="12" min="8" max="18"><span class="unit">mm</span></div>
+      </div>
+      <div class="fld">
+        <span class="fld-lbl">Grosime fund sertar (HDF)</span>
+        <div class="ctrl"><input type="number" id="g_fund_sertar" value="8" min="3" max="12"><span class="unit">mm</span></div>
+      </div>
+      <div class="fld">
+        <span class="fld-lbl">Înălțime laterale cutie</span>
+        <div class="ctrl"><input type="number" id="h_lat_sertar" value="80" min="40" max="200"><span class="unit">mm</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="info-box" id="info_glisiera">Blum Movento 760H 30kg — Blumotion integrat</div>
+</div>
+
+<!-- -- Opțiuni Mixt -- -->
+<div id="opt-mixt" class="cond">
+  <div class="sec"><div class="sec-lbl">Configurare mixt — 50/50 ușă + sertare</div></div>
+  <div class="fld">
+    <span class="fld-lbl">Sertarele sunt</span>
+    <div class="ctrl">
+      <select id="mixt_sertare_la">
+        <option value="jos" selected>jos (clasic bucătărie)</option>
+        <option value="sus">sus</option>
+      </select>
+    </div>
+  </div>
+  <div class="fld">
+    <span class="fld-lbl">Număr sertare</span>
+    <div class="ctrl">
+      <input type="number" id="mixt_nr_sertare" value="2" min="1" max="5"><span class="unit">buc</span>
+    </div>
+  </div>
+  <div class="fld">
+    <span class="fld-lbl">Număr uși (zona)</span>
+    <div class="ctrl">
+      <input type="number" id="mixt_nr_usi" value="2" min="1" max="3"><span class="unit">buc</span>
+    </div>
+  </div>
+  <div class="fld">
+    <span class="fld-lbl">Joc între fronturi</span>
+    <div class="ctrl">
+      <input type="number" id="mixt_joc" value="3" min="0" max="10" step="0.5"><span class="unit">mm</span>
+    </div>
+  </div>
+  <div class="fld">
+    <span class="fld-lbl">Tip balama</span>
+    <div class="ctrl">
+      <select id="mixt_tip_balama">
+        <option value="aplicata" selected>Aplicata</option>
+        <option value="semi_incastrata">Semi-incastrata</option>
+        <option value="incastrata">Incastrata</option>
+      </select>
+    </div>
+  </div>
+  <div class="fld">
+    <span class="fld-lbl">Glisieră sertar</span>
+    <div class="ctrl">
+      <select id="mixt_tip_glisiera">
+        <option value="30kg" selected>Movento 30kg</option>
+        <option value="40kg">Movento 40kg</option>
+        <option value="60kg">Movento 60kg</option>
+      </select>
+    </div>
+  </div>
+  <div class="chk-row">
+    <input type="checkbox" id="mixt_blumotion" checked>
+    <label for="mixt_blumotion">Cu Blumotion (soft-close)</label>
+  </div>
+</div>
+
+<!-- -- Opțiuni Polite -- -->
+<div id="opt-polite" class="cond">
+  <div class="sec"><div class="sec-lbl">Polite — rafturi vizibile, fără front</div></div>
+  <div class="fld">
+    <span class="fld-lbl">Număr polite</span>
+    <div class="ctrl">
+      <input type="number" id="pol_nr" value="3" min="1" max="10"><span class="unit">buc</span>
+    </div>
+  </div>
+  <div class="fld">
+    <span class="fld-lbl">Grosime poliță</span>
+    <div class="ctrl">
+      <input type="number" id="pol_g" value="18" min="10" max="40" step="1"><span class="unit">mm</span>
+    </div>
+  </div>
+  <div class="fld">
+    <span class="fld-lbl">Retragere față</span>
+    <div class="ctrl">
+      <input type="number" id="pol_retr" value="20" min="0" max="100" step="5"><span class="unit">mm</span>
+    </div>
+  </div>
+  <div class="info-box">Politele se distribuie uniform pe înălțimea internă a corpului</div>
+</div>
+
+<button class="btn-ok" onclick="aplica()">Aplică fronturi → selectează corpul</button>
+<div class="status" id="st"><span class="dot"></span><span id="stxt"></span></div>
+
+<script>
+var _tip='usa';
+var coduri_balamale = {
+  'aplicata':          {fara:'71B3550', cu:'71B3550B', name:'Clip Top 110° aplicată'},
+  'semi_incastrata':   {fara:'71B3450', cu:'71B3450B', name:'Clip Top 110° semi-încastrată'},
+  'incastrata':        {fara:'71B3350', cu:'71B3350B', name:'Clip Top 110° încastrată'}
+};
+var coduri_glisiere = {
+  '30kg':       {cod:'760H3000S', name:'Movento 30kg'},
+  '40kg':       {cod:'760H4000S', name:'Movento 40kg'},
+  '30kg_tipon': {cod:'760H3000S_TIPON', name:'Movento 30kg TIP-ON'},
+  '40kg_tipon': {cod:'760H4000S_TIPON', name:'Movento 40kg TIP-ON'}
+};
+
+function selTip(el){
+  document.querySelectorAll('.tip-btn').forEach(function(x){x.classList.remove('active')});
+  el.classList.add('active'); _tip=el.dataset.tip;
+  document.getElementById('opt-usa').classList.toggle('show',_tip==='usa');
+  document.getElementById('opt-sertar').classList.toggle('show',_tip==='sertar');
+  document.getElementById('opt-mixt').classList.toggle('show',_tip==='mixt');
+  document.getElementById('opt-polite').classList.toggle('show',_tip==='polite');
+}
+function v(id){return parseFloat(document.getElementById(id).value)||0;}
+function vs(id){return document.getElementById(id).value;}
+function setSt(m,t){var e=document.getElementById('st');e.className='status '+t;document.getElementById('stxt').textContent=m;}
+
+// Update info boxes
+document.getElementById('tip_balama').addEventListener('change', updateInfoBalama);
+document.getElementById('blumotion_usa').addEventListener('change', updateInfoBalama);
+document.getElementById('tip_glisiera').addEventListener('change', updateInfoGlisiera);
+document.getElementById('nr_sertare').addEventListener('change', updateCustomH);
+document.getElementById('mod_h_sertar').addEventListener('change', function(){
+  document.getElementById('custom_h').classList.toggle('show', this.value==='custom');
+  if(this.value==='custom') updateCustomH();
+});
+document.getElementById('construieste_sertar').addEventListener('change', function(){
+  document.getElementById('opt_cutie').classList.toggle('show', this.checked);
+});
+
+function updateInfoBalama(){
+  var tip = vs('tip_balama');
+  var bm = document.getElementById('blumotion_usa').checked;
+  var info = coduri_balamale[tip];
+  var cod = bm ? info.cu : info.fara;
+  document.getElementById('info_balama').textContent = 'Blum ' + info.name + (bm?' Blumotion':'') + ' — cod ' + cod;
+}
+function updateInfoGlisiera(){
+  var tip = vs('tip_glisiera');
+  var info = coduri_glisiere[tip];
+  document.getElementById('info_glisiera').textContent = 'Blum ' + info.name + ' — cod ' + info.cod;
+}
+function updateCustomH(){
+  var n = parseInt(vs('nr_sertare'));
+  var c = document.getElementById('custom_h_fields');
+  c.innerHTML = '';
+  for(var i=0;i<n;i++){
+    c.innerHTML += '<div class="fld"><span class="fld-lbl">Sertar '+(i+1)+'</span><div class="ctrl"><input type="number" id="h_s_'+i+'" value="140" min="40" max="400"><span class="unit">mm</span></div></div>';
+  }
+}
+
+function aplica(){
+  var d = {tip:_tip};
+  if(_tip==='usa'){
+    d.nr_usi = parseInt(vs('nr_usi'));
+    d.grosime = v('grosime_front_usa');
+    d.joc = v('joc_usa');
+    d.tip_balama = vs('tip_balama');
+    d.blumotion = document.getElementById('blumotion_usa').checked;
+    d.nr_polite = parseInt(vs('nr_polite'));
+    d.g_polita = v('g_polita');
+    d.retragere_polita = v('retragere_polita');
+    d.nr_divizori = parseInt(vs('nr_divizori'));
+    d.g_divizor = v('g_divizor');
+    d.retragere_divizor = v('retragere_divizor');
+  } else if(_tip==='sertar'){
+    d.nr_sertare = parseInt(vs('nr_sertare'));
+    d.grosime = v('grosime_front_sertar');
+    d.joc = v('joc_sertar');
+    d.tip_glisiera = vs('tip_glisiera');
+    d.construieste_sertar = document.getElementById('construieste_sertar').checked;
+    d.g_lat_sertar = v('g_lat_sertar');
+    d.g_fund_sertar = v('g_fund_sertar');
+    d.h_lat_sertar = v('h_lat_sertar');
+    d.mod_h = vs('mod_h_sertar');
+    if(d.mod_h === 'custom'){
+      d.inaltimi = [];
+      for(var i=0;i<d.nr_sertare;i++){
+        d.inaltimi.push(v('h_s_'+i));
+      }
+    }
+  } else if(_tip==='mixt'){
+    d.sertare_la = vs('mixt_sertare_la');
+    d.nr_sertare = parseInt(vs('mixt_nr_sertare'));
+    d.nr_usi     = parseInt(vs('mixt_nr_usi'));
+    d.joc        = v('mixt_joc');
+    d.tip_balama = vs('mixt_tip_balama');
+    d.blumotion  = document.getElementById('mixt_blumotion').checked;
+    d.tip_glisiera = vs('mixt_tip_glisiera');
+    d.mod_h = 'egal';
+    d.construieste_sertar = true;
+    // grosime / joc — folosim aceleasi valori implicite ca pentru usa/sertar
+    d.grosime = 18;
+  } else if(_tip==='polite'){
+    d.nr_polite       = parseInt(vs('pol_nr'));
+    d.g_polita        = v('pol_g');
+    d.retragere_polita= v('pol_retr');
+  }
+  adsk.fusionSendData('aplica_fata', JSON.stringify(d));
+}
+
+function raspuns(json){
+  try{var r=JSON.parse(json);if(r.ok){setSt(r.msg,'ok');}else{setSt('Eroare: '+r.eroare,'err');}}catch(e){setSt('Eroare','err');}
+}
+</script>
+</body>
+</html>
